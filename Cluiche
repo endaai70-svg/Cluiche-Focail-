@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ga">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focail! — Cluiche Litreacha & Teanglann</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-tile-empty: #334155;
+    --accent-gold: #f59e0b;
+    --accent-red: #ef4444;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #475569;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+  body {
+    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--bg-panel);
+    padding: 14px 22px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo h1 {
+    font-size: 1.65rem;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+  }
+
+  .round-badge {
+    background: #334155;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--accent-gold);
+    border: 1px solid var(--accent-gold);
+    font-size: 1rem;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+
+  @media (max-width: 980px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tiles-container {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 8px;
+    margin: 6px 0;
+  }
+
+  .tile {
+    aspect-ratio: 1 / 1.15;
+    background: var(--bg-tile-empty);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.3rem;
+    font-weight: 900;
+    border: 2px solid var(--border);
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.35);
+    transition: transform 0.2s ease, background 0.25s ease;
+    user-select: none;
+    position: relative;
+  }
+
+  @media (max-width: 640px) {
+    .tiles-container { grid-template-columns: repeat(5, 1fr); }
+    .tile { font-size: 1.8rem; }
+  }
+
+  .tile.filled-consonant {
+    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+    border-color: #93c5fd;
+  }
+
+  .tile.filled-vowel {
+    background: linear-gradient(145deg, #10b981, #047857);
+    border-color: #6ee7b7;
+  }
+
+  .tile .tag {
+    position: absolute;
+    bottom: 5px;
+    font-size: 0.6rem;
+    letter-spacing: 0.8px;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: 800;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:active { transform: translateY(2px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .btn-vowel { background: #10b981; color: #fff; box-shadow: 0 4px 0 #047857; }
+  .btn-vowel:hover:not(:disabled) { background: #34d399; }
+
+  .btn-consonant { background: #3b82f6; color: #fff; box-shadow: 0 4px 0 #1d4ed8; }
+  .btn-consonant:hover:not(:disabled) { background: #60a5fa; }
+
+  .btn-timer { background: var(--accent-gold); color: #0f172a; box-shadow: 0 4px 0 #b45309; }
+  .btn-timer:hover:not(:disabled) { background: #fbbf24; }
+
+  .btn-reveal { background: #8b5cf6; color: #fff; box-shadow: 0 4px 0 #5b21b6; }
+  .btn-reveal:hover:not(:disabled) { background: #a78bfa; }
+
+  .btn-reset { background: #475569; color: #fff; box-shadow: 0 4px 0 #1e293b; }
+  .btn-reset:hover:not(:disabled) { background: #64748b; }
+
+  .clock-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #0f172a;
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .timer-display {
+    font-size: 2.8rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #38bdf8;
+    min-width: 115px;
+  }
+
+  .timer-display.warning { color: var(--accent-gold); }
+  .timer-display.danger { color: var(--accent-red); animation: pulse 0.6s infinite alternate; }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 140px;
+    height: 16px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #38bdf8, #10b981);
+    transition: width 0.25s linear, background 0.3s;
+  }
+
+  select.duration-select {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .solver-box {
+    background: #0f172a;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .solver-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .teanglann-check {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .teanglann-check input {
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  .group-block {
+    margin-bottom: 12px;
+  }
+
+  .group-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent-gold);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .word-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .word-chip {
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    color: #f8fafc;
+    padding: 5px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+
+  .word-chip:hover {
+    background: #0284c7;
+  }
+
+  .word-len {
+    background: var(--accent-gold);
+    color: #0f172a;
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+
+  .leaderboard-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .leaderboard-form input {
+    flex: 1;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+
+  .player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: 460px;
+  }
+
+  .player-card {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .player-card.rank-1 { border-color: #fbbf24; background: linear-gradient(90deg, rgba(251,191,36,0.12), #0f172a); }
+  .player-card.rank-2 { border-color: #cbd5e1; }
+  .player-card.rank-3 { border-color: #d97706; }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rank-num {
+    font-weight: 900;
+    font-size: 1.1rem;
+    width: 26px;
+    color: var(--accent-gold);
+  }
+
+  .player-name { font-weight: 700; font-size: 1.05rem; }
+  .player-score { font-size: 1.25rem; font-weight: 900; color: #34d399; }
+
+  .score-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .score-controls input {
+    width: 56px;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 6px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .btn-mini {
+    padding: 7px 11px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    background: #10b981;
+    color: #fff;
+  }
+
+  .btn-del {
+    background: transparent;
+    color: #94a3b8;
+    padding: 4px 8px;
+    font-size: 0.9rem;
+  }
+  .btn-del:hover { color: var(--accent-red); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span style="font-size: 1.8rem;">🍀</span>
+    <h1>FOCAIL! — CLUICHE LITREACHA</h1>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span class="round-badge" id="roundDisplay">Babhta 1</span>
+    <button class="btn-reset" onclick="nextRound()">Babhta Nua ➔</button>
+  </div>
+</header>
+
+<div class="main-grid">
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-size:1.15rem; color:var(--text-muted);">Roghnaigh 9 Litir (Gutaí & Consain)</h2>
+      <span id="letterCount" style="font-weight:800; color:#38bdf8;">0 / 9 roghnaithe</span>
+    </div>
+
+    <div class="tiles-container" id="tilesContainer"></div>
+
+    <div class="controls-bar">
+      <button class="btn-vowel" id="btnVowel" onclick="pickLetter('V')">+ Guta (Vowel)</button>
+      <button class="btn-consonant" id="btnConsonant" onclick="pickLetter('C')">+ Consan (Consonant)</button>
+      <button class="btn-timer" id="btnStartTimer" onclick="toggleTimer()" disabled>▶ Tosaigh an t-Am</button>
+      <button class="btn-reveal" id="btnEndRound" onclick="endRoundNow()" disabled>🏁 Críochnaigh Babhta</button>
+      <button class="btn-reveal" id="btnReveal" onclick="revealWords(true)" disabled>🔍 Taispeáin Focail</button>
+    </div>
+
+    <div class="clock-section">
+      <div class="timer-display" id="timerDisplay">0:45</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <select class="duration-select" id="durationSelect" onchange="resetTimerOnly()">
+        <option value="30">30 Soicind</option>
+        <option value="45" selected>45 Soicind</option>
+        <option value="60">60 Soicind</option>
+        <option value="90">90 Soicind</option>
+      </select>
+    </div>
+
+    <div class="solver-box">
+      <div class="solver-header">
+        <div>
+          <h3 style="font-size:1.05rem; color:#38bdf8;" id="solverHeading">Liosta na bhFocal ag Deireadh an Bhfeachtais / Babhta</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Taispeántar go huathoibríoch ag 0:00. Cliceáil ar fhocal chun é a oscailt ar Teanglann.ie</p>
+        </div>
+        <div class="teanglann-check">
+          <input type="text" id="customWordInput" placeholder="Seiceáil focal ar Teanglann..." onkeydown="if(event.key==='Enter') checkOnTeanglann()">
+          <button class="btn-mini" style="background:#0284c7;" onclick="checkOnTeanglann()">Teanglann ↗</button>
+        </div>
+      </div>
+      <div id="wordResults">
+        <span style="color:var(--text-muted); font-size:0.9rem;">Roghnaigh 9 litir agus tosaigh an t-am — taispeánfar na focail go huathoibríoch nuair a chríochnaíonn an babhta.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-size:1.2rem;">🏆 Clár na Scór</h2>
+      <button class="btn-del" onclick="resetScores()">Athshocraigh</button>
+    </div>
+
+    <p style="font-size:0.84rem; color:var(--text-muted);">
+      Cuir isteach líon na litreacha san fhocal is fearr gach babhta (1–8 litir = +1 pte/litir; 9 litir = +18 bpointe).
+    </p>
+
+    <div class="leaderboard-form">
+      <input type="text" id="playerNameInput" placeholder="Ainm dalta nó foirne..." onkeydown="if(event.key==='Enter') addPlayer()">
+      <button class="btn-mini" onclick="addPlayer()">+ Cuir</button>
+    </div>
+
+    <div class="player-list" id="playerList"></div>
+  </div>
+</div>
+
+<script>
+  const VOWELS = [
+    ...'AAAAAAAAAA',
+    ...'EEEEEEEEEE',
+    ...'IIIIIIIIII',
+    ...'OOOOOOO',
+    ...'UUUUUU'
+  ];
+
+  const CONSONANTS = [
+    ...'RRRRRRRRR',
+    ...'NNNNNNNNN',
+    ...'SSSSSSSSS',
+    ...'LLLLLLLL',
+    ...'TTTTTTTT',
+    ...'CCCCCCC',
+    ...'DDDDDDD',
+    ...'MMMMMM',
+    ...'GGGGGG',
+    ...'BBBBB',
+    ...'PPPPP',
+    ...'FFFF',
+    ...'HHHHHHHHH'
+  ];
+
+  const RAW_IRISH_WORDS = [
+    // 9 letters
+    "AMHRANAIO", "CAILINI", "CARRAISTE", "CEANNPHORT", "CHUIMHNIGH", "CLEACHTAS", "COMHARCHE",
+    "COMHLACHT", "COMHRACHA", "CUMARSAID", "DROICHEAD", "EALAIONTO", "EOLAIOCHT", "FARRAIGEO",
+    "FOGHLAIMT", "FOIRGNEAM", "GEIMHREAD", "GNATHSCEL", "IONTASACH", "LEABHARLA", "LITREACHA",
+    "MUINTEOIR", "OIDEACHAS", "PEILEADOI", "REITEACHA", "SAOIRSEAC", "SCANNANAI", "SEACHTAIN",
+    "SLINTEOIR", "STAIRIUIL", "TEAGHLACH", "TEICNEOLA", "TIMPEALLC", "TIREOLASC", "UACHTARAN",
+
+    // 8 letters
+    "AIMSIRTA", "AMHRANAI", "ANMHIANN", "AONTAITHE", "BAILEARTH", "BORDALACH", "BUACHAILL",
+    "CAISLEAN", "CAITHEAM", "CATHAOIR", "CEACHTAN", "CEOLTOIR", "CIUINEAS", "CLUICHEA",
+    "COILLTEO", "COMHRAITE", "CONTAETH", "CRIONNAC", "CUIMHNEA", "DEIRFIUR", "DROICHEA",
+    "EARRACHC", "EISTEANU", "FARRAIGE", "FEARGLAS", "FOGHLAIM", "FOILSIUC", "FOMHARAC",
+    "FREAGRA", "FUINNEOG", "GAEILGEA", "GEIMHREA", "GNATHUIL", "IMREOIRI", "IOMANAID",
+    "LEABHARA", "LEITREAC", "MACLEINN", "MAITHENA", "MATHAIRC", "MEANCHAO", "MUINTEOR",
+    "OBAIRTHE", "OICHEANT", "PAIRCENA", "PEILEADO", "REITIGHI", "SAMHRADH", "SCOLAIRE",
+    "SCRIOBHN", "SEASAMHA", "SIOCHANA", "SLABHRA", "SLEIBHTE", "SMAOINIM", "SOILSEAC",
+    "SPRAOIUIL", "TEAGHLAC", "TEANGACH", "THUIGEAN", "TIMPEALL", "TIREOLAS", "TORADHA",
+    "TUIRSEAC", "UACHTARA", "UISCEARA",
+
+    // 7 letters
+    "ABHAINN", "ADHMAD", "AIBITIR", "AIRGEAD", "ALAINN", "AMHRAN", "ANOISIN", "AONTAIM",
+    "ARANBHA", "ATHAIR", "BAISTEAC", "BALLAIO", "BEALAC", "BHEALAC", "BHEAN", "BHLATH",
+    "BHOTHAR", "BHUAIL", "BLIAIN", "BORDAL", "BOTHAR", "BRONACH", "BUACHAL", "CAIFEAN",
+    "CAILIN", "CAISLE", "CAMANAI", "CAPALL", "CARRAD", "CATHAIR", "CEACHT", "CEANNAC",
+    "CEARTAS", "CEOLMAR", "CHARA", "CHEANN", "CHUIR", "CIUINIS", "CLUICHE", "CODLADH",
+    "COILLTE", "COMHRAC", "CONTAE", "CRANNAC", "CREIDIM", "CROICEN", "CUIMHNE", "CUMARSA",
+    "DAONNA", "DEARTH", "DEASUGH", "DOCHAS", "DORASAC", "DROICHE", "DUILLEO", "EAGLACH",
+    "EARRACH", "EISTIGH", "EITILT", "FADHBAC", "FARRAIG", "FEARGAC", "FIACAL", "FIADHA",
+    "FLIUCAS", "FOCLACH", "FOGHLA", "FOILSE", "FOMHAR", "FREAGAR", "FUINNEO", "GAEILGE",
+    "GARRAI", "GEALACH", "GEARRTA", "GEIMHRE", "GIORRIA", "GLANADH", "GLASRAI", "GLEANN",
+    "GLORACH", "GNATHAC", "GRANNA", "GRIANAC", "GUTACH", "IMREOIR", "INNIUIL", "IOMAINT",
+    "IOMANAI", "LAIDIR", "LEABHAR", "LEATHAN", "LEITIR", "LIATHRO", "LITREAC", "LOCHLAN",
+    "MACANTA", "MAIDIN", "MAISIUIL", "MATHAIR", "MEALLAC", "MEANMA", "MHATHAI", "MHAITH",
+    "MHEALL", "MHUIRE", "MILEANTA", "MUINTIR", "NAMHAID", "NOIMEAD", "OBAIRTH", "OCRASAC",
+    "OICHEAN", "OIDEAS", "OILEAN", "PAISTR", "PEILADO", "POINTE", "REITEAC", "RINCEAC",
+    "SAIBHIR", "SAOIRSE", "SAMHRAD", "SCANNAN", "SCOILE", "SCOLAIR", "SCRIOBH", "SCRUDU",
+    "SEACHT", "SEANBHA", "SEASAMH", "SHUIL", "SIOCHAI", "SIONNAC", "SLABHRA", "SLAINTE",
+    "SLEIBHT", "SLIOTAR", "SMAOINE", "SNEACHT", "SOILSE", "SONASAC", "SPRAOI", "STAIRIU",
+    "SUILIGH", "TEAGHLA", "TEANGA", "TEICNE", "THUIGIM", "TIMPEAL", "TIOMAIN", "TIREOLA",
+    "TORADH", "TORTHAI", "TRATHNO", "TUIRSEA", "UACHTAR", "UISCEAC", "URLARAC",
+
+    // 6 letters
+    "ABHAIN", "ADHMAD", "AIBTIR", "AIRGED", "ALAINN", "AMHRAN", "ANOIS", "AONTAS",
+    "ARANNA", "ATHAIR", "BAILLE", "BAISTE", "BALLAI", "BEALAC", "BEANNA", "BEATHA",
+    "BHEAN", "BHEITH", "BHLATH", "BHOTH", "BHUAIL", "BLATHA", "BLIAIN", "BORDAL",
+    "BOTHAR", "BRONAC", "BUACHA", "CAIFE", "CAILIN", "CAISE", "CAMAN", "CAPALL",
+    "CARRAI", "CATHAO", "CEACHT", "CEANN", "CEART", "CEOLTO", "CHARA", "CHEANN",
+    "CHUIR", "CIUIN", "CLUICH", "CODLAD", "COILL", "COMHRA", "CONTAE", "CORCRA",
+    "CRANN", "CREID", "CROICE", "CUIMHN", "CUMAR", "DAFINE", "DAOINE", "DEARTH",
+    "DEASUG", "DOCHAS", "DORAS", "DROICH", "DUILLE", "EAGLA", "EARRAC", "EISTIG",
+    "EITILT", "FADHBA", "FARRAI", "FEARGA", "FIACAL", "FIADH", "FLIUC", "FOCAIL",
+    "FOGHLA", "FOILSI", "FOMHAR", "FREAGR", "FUINNE", "GAEILG", "GARRAI", "GEALAC",
+    "GEARR", "GEIMHR", "GIORRI", "GLANAD", "GLASRA", "GLEANN", "GLORAC", "GNATH",
+    "GRANNA", "GRIAN", "GUTHA", "IMREOI", "INNIU", "IOMAIN", "IOMANA", "LAIDIR",
+    "LEABHA", "LEATHA", "LEITIR", "LIATHR", "LITREA", "LOCHA", "MACANT", "MAIDIN",
+    "MAISIU", "MATHAI", "MEALLA", "MEANMA", "MHATHA", "MHAITH", "MHEALL", "MHUIRE",
+    "MILE", "MUINTI", "NAMHAI", "NOIMEA", "OBAIR", "OCRAS", "OICHE", "OIDEAS",
+    "OILEAN", "PAISTE", "PEILAD", "POINTE", "REITAC", "RINCEA", "SAIBHI", "SAOIRS",
+    "SAMHRA", "SCANNA", "SCOIL", "SCOLAI", "SCRIOB", "SCRUDU", "SEACHT", "SEANBH",
+    "SEASAM", "SHUIL", "SIOCHA", "SIONNA", "SLABHR", "SLAINT", "SLEIBH", "SLIOTA",
+    "SMAOIN", "SNEACH", "SOILSE", "SONAS", "SPRAOI", "STAIRI", "SUILIG", "TEAGHL",
+    "TEANGA", "TEICN", "THUIG", "TIMPEA", "TIOMAI", "TIREOL", "TORADH", "TORTHA",
+    "TRATHN", "TUIRSE", "UACHTA", "UISCE", "URLAR",
+
+    // 5 letters
+    "ABHANN", "ADHMAD", "AIBITR", "AIRGED", "ALAIND", "AMHRAN", "ANOIS", "AONTA",
+    "ARAN", "ATHAR", "BAILE", "BAIST", "BALLA", "BANBH", "BEAL", "BEANN",
+    "BEATH", "BHEAN", "BHEIT", "BHLAT", "BHOTH", "BHUAI", "BLATH", "BLIAN",
+    "BORD", "BOTHA", "BRON", "BUACH", "CAIFE", "CAILI", "CAISE", "CAMAN",
+    "CAPAL", "CARRA", "CATHA", "CEACH", "CEANN", "CEART", "CEOL", "CHARA",
+    "CHEAN", "CHUIR", "CIUIN", "CLUIC", "CODLA", "COILL", "COMHR", "CONTA",
+    "CORCR", "CRANN", "CREID", "CROI", "CUIMH", "CUMAS", "DAOINE", "DEARTH",
+    "DEARG", "DEAS", "DOCHA", "DONN", "DORAS", "DROIC", "DUILL", "EAGLA",
+    "EARRA", "EIST", "EITIL", "FADHBA", "FADA", "FARRA", "FEARG", "FEOL",
+    "FIACA", "FIADH", "FLIUC", "FOCAL", "FOGHL", "FOILS", "FOLT", "FOMHA",
+    "FREAG", "FUATH", "FUINN", "GAEIL", "GAOTH", "GARRA", "GEALA", "GEARR",
+    "GEIMH", "GIORR", "GLAN", "GLAS", "GLEAN", "GLORA", "GNATH", "GORM",
+    "GRANN", "GRIAN", "GUTA", "IMREO", "INNE", "INNIU", "IOMAI", "IOMAN",
+    "LAIDI", "LAMH", "LEABA", "LEABH", "LEATH", "LEIGH", "LEIM", "LEITR",
+    "LIATH", "LITIR", "LOCH", "MAC", "MAIDI", "MAISI", "MAITH", "MALL",
+    "MATHA", "MEANM", "MHATH", "MHAIT", "MHEAL", "MHUIR", "MILE", "MUINT",
+    "NAMHA", "NOIME", "OBAIR", "OCRAS", "OICHE", "OIDEA", "OILEA", "PAIST",
+    "PAIRC", "PEIL", "POINT", "REITE", "RINCE", "RITH", "SAIBH", "SAOIR",
+    "SAMHR", "SCANN", "SCOIL", "SCOLA", "SCRIO", "SCRUD", "SEACH", "SEAN",
+    "SEASA", "SHUIL", "SIOCH", "SIONN", "SIUL", "SLABH", "SLAIN", "SLEIB",
+    "SLIOT", "SLUA", "SMAOI", "SNEAC", "SOILS", "SONA", "SPRAI", "STAIR",
+    "SUIL", "TEAGH", "TEANG", "TEICH", "THUIG", "TIMPE", "TINE", "TIOMA",
+    "TIREM", "TORAD", "TORTH", "TRATH", "TUIRS", "UACHA", "UBH", "UISCE",
+    "URLAR",
+
+    // 4 letters
+    "ABHA", "ADHM", "AIBI", "AIRG", "ALAI", "AMHR", "ANOI", "AON",
+    "ARAN", "ARD", "ATHA", "BAIL", "BAIS", "BALL", "BAN", "BEAL",
+    "BEAN", "BEAT", "BEAG", "BHEI", "BHLA", "BHOT", "BHUA", "BLAT",
+    "BLIA", "BO", "BORD", "BOTH", "BRON", "BUAC", "BUI", "CAIF",
+    "CAIL", "CAIS", "CAMA", "CAPA", "CARA", "CARR", "CAT", "CATH",
+    "CEAC", "CEAD", "CEAN", "CEAR", "CEOL", "CHAR", "CHEA", "CHUI",
+    "CIUI", "CLUA", "CLUI", "CODL", "COGH", "COIL", "COMH", "CONT",
+    "CORC", "COS", "CRAN", "CREI", "CROI", "CUIG", "CUIL", "CUIM",
+    "CUMA", "DAIN", "DAON", "DEAR", "DEAS", "DION", "DOCH", "DONA",
+    "DONN", "DORA", "DROI", "DUBH", "DUIL", "EACL", "EAGL", "EARR",
+    "EIST", "EITI", "FADA", "FADH", "FARR", "FEAR", "FEOL", "FIAC",
+    "FIAD", "FLIU", "FOCA", "FOGH", "FOIL", "FOLT", "FOMH", "FREA",
+    "FUAR", "FUAT", "FUIN", "GAEI", "GAOT", "GARR", "GEAL", "GEAR",
+    "GEIM", "GIOR", "GLAN", "GLAS", "GLEA", "GLOR", "GNAT", "GORM",
+    "GRA", "GRAN", "GRIA", "GUTA", "IMRE", "INNE", "INNI", "IOMA",
+    "LA", "LADI", "LAG", "LAID", "LAMH", "LEAB", "LEAT", "LEIG",
+    "LEIM", "LEIT", "LIAT", "LITI", "LOCH", "MAC", "MAID", "MAIS",
+    "MAIT", "MALL", "MATH", "MEAN", "MHAT", "MHAI", "MHEA", "MHUI",
+    "MI", "MILE", "MOR", "MUC", "MUIN", "NAMH", "NAOI", "NOIM",
+    "NUA", "OBAI", "OCRA", "OG", "OICH", "OIDE", "OILE", "OL",
+    "OR", "PAIS", "PAIR", "PEIL", "POIN", "REIT", "RINC", "RITH",
+    "SAIB", "SAOI", "SAMH", "SCAN", "SCOI", "SCOL", "SCRI", "SCRU",
+    "SE", "SEAC", "SEAN", "SEAS", "SHUI", "SIOC", "SION", "SIUC",
+    "SIUL", "SLAB", "SLAI", "SLEI", "SLIO", "SLUA", "SMAO", "SNAM",
+    "SNEA", "SOIL", "SONA", "SPRA", "SRAI", "STAI", "SUIL", "TAE",
+    "TE", "TEAC", "TEAG", "TEAN", "TEIC", "THUI", "TIMP", "TINE",
+    "TIOM", "TIRI", "TORA", "TORT", "TRA", "TRAT", "TRI", "TROM",
+    "TUIG", "TUIR", "UACH", "UAIR", "UBH", "UISC", "URLA",
+
+    // 3 letters
+    "AIB", "AIR", "ALA", "AMH", "ANO", "AON", "ARA", "ARD",
+    "ATH", "BAI", "BAL", "BAN", "BEA", "BEG", "BHE", "BHL",
+    "BHO", "BHU", "BLA", "BLI", "BO", "BOR", "BOT", "BRO",
+    "BUA", "BUI", "CAI", "CAM", "CAP", "CAR", "CAT",
+    "CEA", "CEO", "CHA", "CHE", "CHU", "CIU", "CLU", "COD",
+    "COG", "COI", "COM", "CON", "COR", "COS", "CRA", "CRE",
+    "CRO", "CUI", "CUM", "DAO", "DEA", "DIO", "DO", "DOC",
+    "DON", "DOR", "DRO", "DUB", "DUI", "EAG", "EAR", "EIS",
+    "EIT", "FAD", "FAR", "FEA", "FEO", "FIA", "FLI", "FOC",
+    "FOG", "FOI", "FOL", "FOM", "FRE", "FUA", "FUI", "GAE",
+    "GAO", "GAR", "GEA", "GEI", "GIO", "GLA", "GLE", "GLO",
+    "GNA", "GOR", "GRA", "GRI", "GUT", "IMR", "INN", "IOM",
+    "LA", "LAG", "LAI", "LAM", "LEA", "LEI", "LIA", "LIT",
+    "LOC", "MAC", "MAI", "MAL", "MAT", "MEA", "MHA", "MHE",
+    "MHU", "MI", "MIL", "MOR", "MUC", "MUI", "NAM", "NAO",
+    "NOI", "NUA", "OBA", "OCR", "OG", "OIC", "OID", "OIL",
+    "OL", "OR", "PAI", "PEI", "POI", "REI", "RIN", "RIT",
+    "SAI", "SAM", "SCA", "SCO", "SCR", "SE", "SEA", "SHU",
+    "SIO", "SIU", "SLA", "SLE", "SLI", "SLU", "SMA", "SNA",
+    "SNE", "SOI", "SON", "SPR", "SRA", "STA", "SUI", "TAE",
+    "TE", "TEA", "TEI", "THU", "TIM", "TIN", "TIO", "TIR",
+    "TOR", "TRA", "TRI", "TRO", "TUI", "UAC", "UAI", "UBH",
+    "UIS", "URL"
+  ];
+
+  const UNIQUE_WORDS = [...new Set(
+    RAW_IRISH_WORDS.map(w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z]/g, "").toUpperCase())
+  )].filter(w => w.length >= 3 && w.length <= 9);
+
+  let selectedLetters = [];
+  let roundNumber = 1;
+  let timerInterval = null;
+  let timeLeft = 45;
+  let isRunning = false;
+  let wordsRevealedThisRound = false;
+
+  let audioCtx = null;
+  function playTone(freq, duration, type = 'sine') {
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function renderTiles() {
+    const container = document.getElementById('tilesContainer');
+    container.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      if (selectedLetters[i]) {
+        const item = selectedLetters[i];
+        tile.classList.add(item.type === 'V' ? 'filled-vowel' : 'filled-consonant');
+        tile.innerHTML = `<span>${item.char}</span><span class="tag">${item.type === 'V' ? 'GUTA' : 'CONSAN'}</span>`;
+      } else {
+        tile.innerHTML = `<span style="opacity:0.2;">?</span>`;
+      }
+      container.appendChild(tile);
+    }
+
+    document.getElementById('letterCount').textContent = `${selectedLetters.length} / 9 roghnaithe`;
+    const full = selectedLetters.length === 9;
+    document.getElementById('btnVowel').disabled = full;
+    document.getElementById('btnConsonant').disabled = full;
+    document.getElementById('btnStartTimer').disabled = !full;
+    document.getElementById('btnEndRound').disabled = !full;
+    document.getElementById('btnReveal').disabled = !full;
+  }
+
+  function pickLetter(type) {
+    if (selectedLetters.length >= 9) return;
+    const pool = type === 'V' ? VOWELS : CONSONANTS;
+    let char = pool[Math.floor(Math.random() * pool.length)];
+
+    if (selectedLetters.filter(l => l.char === char).length >= 2) {
+      char = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    selectedLetters.push({ char, type });
+    playTone(type === 'V' ? 523.25 : 440, 0.12, 'triangle');
+    renderTiles();
+  }
+
+  function toggleTimer() {
+    if (isRunning) {
+      clearInterval(timerInterval);
+      isRunning = false;
+      document.getElementById('btnStartTimer').textContent = '▶ Lean ar Aghaidh';
+    } else {
+      if (timeLeft <= 0) resetTimerOnly();
+      isRunning = true;
+      document.getElementById('btnStartTimer').textContent = '⏸ Stop';
+      const total = parseInt(document.getElementById('durationSelect').value, 10);
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateClockUI(total);
+
+        if (timeLeft <= 5 && timeLeft > 0) {
+          playTone(660, 0.1, 'sine');
+        } else if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          document.getElementById('btnStartTimer').textContent = '▶ Tosaigh an t-Am';
+          playTone(220, 0.6, 'sawtooth');
+          revealWords(false);
+        }
+      }, 1000);
+    }
+  }
+
+  function endRoundNow() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    document.getElementById('btnStartTimer').textContent = '▶ Tosaigh an t-Am';
+    revealWords(false);
+  }
+
+  function resetTimerOnly() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    timeLeft = parseInt(document.getElementById('durationSelect').value, 10);
+    document.getElementById('btnStartTimer').textContent = '▶ Tosaigh an t-Am';
+    updateClockUI(timeLeft);
+  }
+
+  function updateClockUI(total) {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    const display = document.getElementById('timerDisplay');
+    const bar = document.getElementById('progressBar');
+
+    display.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    const pct = Math.max(0, (timeLeft / total) * 100);
+    bar.style.width = pct + '%';
+
+    display.classList.remove('warning', 'danger');
+    if (timeLeft <= 5) {
+      display.classList.add('danger');
+      bar.style.background = '#ef4444';
+    } else if (timeLeft <= 12) {
+      display.classList.add('warning');
+      bar.style.background = '#f59e0b';
+    } else {
+      bar.style.background = 'linear-gradient(90deg, #38bdf8, #10b981)';
+    }
+  }
+
+  function canFormWord(word, availableCounts) {
+    const needed = {};
+    for (const ch of word) {
+      needed[ch] = (needed[ch] || 0) + 1;
+      if (needed[ch] > (availableCounts[ch] || 0)) return false;
+    }
+    return true;
+  }
+
+  function renderWordGroup(title, words) {
+    if (words.length === 0) return '';
+    const chips = words.map(word => `
+      <a class="word-chip" href="https://www.teanglann.ie/ga/fgb/${encodeURIComponent(word.toLowerCase())}" target="_blank" rel="noopener noreferrer" title="Oscail '${word}' ar Teanglann.ie">
+        ${word} <span class="word-len">${word.length}</span>
+      </a>
+    `).join('');
+    return `<div class="group-block"><div class="group-title">${title} (${words.length})</div><div class="word-chips">${chips}</div></div>`;
+  }
+
+  function revealWords(isManualPeek = false) {
+    if (selectedLetters.length < 9) return;
+    wordsRevealedThisRound = true;
+
+    const availableCounts = {};
+    selectedLetters.forEach(item => {
+      availableCounts[item.char] = (availableCounts[item.char] || 0) + 1;
+    });
+
+    const matches = UNIQUE_WORDS
+      .filter(word => canFormWord(word, availableCounts))
+      .sort((a, b) => b.length - a.length || a.localeCompare(b));
+
+    const resultsBox = document.getElementById('wordResults');
+    const heading = document.getElementById('solverHeading');
+    heading.textContent = isManualPeek
+      ? `Focail Aimsiútha — Babhta ${roundNumber} (Réamhamharc)`
+      : `Focail Aimsiútha — Babhta ${roundNumber} Críochnaithe`;
+
+    if (matches.length === 0) {
+      resultsBox.innerHTML = `<span style="color:#fbbf24;">Níor aimsíodh focail sa stór áitiúil — bain úsáid as an mbosca Teanglann.ie thuas chun focail na ndaltaí a sheiceáil.</span>`;
+      return;
+    }
+
+    const longWords = matches.filter(w => w.length >= 7).slice(0, 15);
+    const medWords = matches.filter(w => w.length >= 5 && w.length <= 6).slice(0, 18);
+    const shortWords = matches.filter(w => w.length >= 3 && w.length <= 4).slice(0, 20);
+
+    resultsBox.innerHTML =
+      renderWordGroup('7–9 Litir (Scór Barr)', longWords) +
+      renderWordGroup('5–6 Litir', medWords) +
+      renderWordGroup('3–4 Litir', shortWords);
+  }
+
+  function checkOnTeanglann() {
+    const raw = document.getElementById('customWordInput').value.trim();
+    if (!raw) return;
+    const url = `https://www.teanglann.ie/ga/fgb/${encodeURIComponent(raw.toLowerCase())}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function nextRound() {
+    roundNumber++;
+    wordsRevealedThisRound = false;
+    document.getElementById('roundDisplay').textContent = `Babhta ${roundNumber}`;
+    document.getElementById('solverHeading').textContent = `Liosta na bhFocal ag Deireadh an Bhfeachtais / Babhta`;
+    selectedLetters = [];
+    resetTimerOnly();
+    renderTiles();
+    document.getElementById('wordResults').innerHTML = `<span style="color:var(--text-muted); font-size:0.9rem;">Roghnaigh 9 litir agus tosaigh an t-am — taispeánfar na focail go huathoibríoch nuair a chríochnaíonn an babhta.</span>`;
+  }
+
+  // Safe storage wrapper for sandboxed iframes (such as Google Sites)
+  let memoryPlayers = [];
+  function loadPlayers() {
+    try {
+      const saved = window.localStorage.getItem('focail_leaderboard');
+      if (saved) memoryPlayers = JSON.parse(saved);
+    } catch (_) {}
+    return memoryPlayers;
+  }
+
+  function savePlayers() {
+    try {
+      window.localStorage.setItem('focail_leaderboard', JSON.stringify(memoryPlayers));
+    } catch (_) {}
+  }
+
+  function addPlayer() {
+    const input = document.getElementById('playerNameInput');
+    const name = input.value.trim();
+    if (!name) return;
+    memoryPlayers.push({ id: Date.now() + Math.random(), name, score: 0 });
+    input.value = '';
+    savePlayers();
+    renderLeaderboard();
+  }
+
+  function addWordScore(id) {
+    const input = document.getElementById(`letters-${id}`);
+    const letters = parseInt(input.value, 10);
+    if (isNaN(letters) || letters < 1 || letters > 9) return;
+
+    const points = letters === 9 ? 18 : letters;
+    const player = memoryPlayers.find(p => p.id === id);
+    if (player) {
+      player.score += points;
+      playTone(880, 0.15, 'sine');
+      savePlayers();
+      renderLeaderboard();
+    }
+  }
+
+  function removePlayer(id) {
+    memoryPlayers = memoryPlayers.filter(p => p.id !== id);
+    savePlayers();
+    renderLeaderboard();
+  }
+
+  function resetScores() {
+    memoryPlayers.forEach(p => p.score = 0);
+    savePlayers();
+    renderLeaderboard();
+  }
+
+  function renderLeaderboard() {
+    const list = document.getElementById('playerList');
+    list.innerHTML = '';
+
+    const sorted = [...memoryPlayers].sort((a, b) => b.score - a.score);
+
+    if (sorted.length === 0) {
+      list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:18px;">Cuir ainmneacha na ndaltaí nó na bhfoirne isteach thuas.</p>`;
+      return;
+    }
+
+    sorted.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = `player-card ${idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : ''}`;
+      card.innerHTML = `
+        <div class="player-info">
+          <span class="rank-num">#${idx + 1}</span>
+          <div>
+            <div class="player-name">${p.name}</div>
+            <div class="player-score">${p.score} pte</div>
+          </div>
+        </div>
+        <div class="score-controls">
+          <input type="number" id="letters-${p.id}" min="1" max="9" placeholder="Lit." title="Líon na litreacha (1-9)">
+          <button class="btn-mini" onclick="addWordScore('${p.id}')">+ Cuir</button>
+          <button class="btn-del" onclick="removePlayer('${p.id}')" title="Scrios">✕</button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  loadPlayers();
+  renderTiles();
+  renderLeaderboard();
+</script>
+
+</body>
+</html>
